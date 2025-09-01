@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Blog Website</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f9f9f9;
+    }
+    header {
+      background: #4CAF50;
+      color: white;
+      padding: 15px;
+      text-align: center;
+    }
+    nav {
+      background: #333;
+      overflow: hidden;
+    }
+    nav a {
+      float: left;
+      display: block;
+      color: white;
+      padding: 14px 16px;
+      text-decoration: none;
+    }
+    nav a:hover {
+      background: #575757;
+    }
+    #searchBar {
+      margin: 15px;
+      padding: 8px;
+      width: 90%;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    .container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 20px;
+    }
+    .article {
+      background: white;
+      margin: 10px;
+      padding: 15px;
+      border-radius: 5px;
+      width: 300px;
+      box-shadow: 0 0 5px rgba(0,0,0,0.2);
+      cursor: pointer;
+    }
+    .article h2 {
+      margin: 0 0 10px;
+    }
+    #articleModal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.8);
+      padding: 50px;
+      box-sizing: border-box;
+      color: white;
+    }
+    #articleContent {
+      background: #222;
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 800px;
+      margin: auto;
+    }
+    .modal-buttons {
+      text-align: center;
+      margin-top: 20px;
+    }
+    .modal-buttons button {
+      margin: 5px;
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+    .close {background: red; color: white;}
+    .back {background: #999; color: white;}
+    .next {background: green; color: white;}
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>My Blog</h1>
+  <p>Welcome to my blog website</p>
+</header>
+
+<nav>
+  <a href="#" onclick="showCategory('all')">Home</a>
+  <a href="#" onclick="showCategory('Education')">Education</a>
+  <a href="#" onclick="showCategory('Technology')">Technology</a>
+  <a href="#" onclick="showCategory('Motivation')">Motivation</a>
+  <a href="#" onclick="showCategory('Health')">Health</a>
+  <a href="#" onclick="showCategory('Business')">Business</a>
+</nav>
+
+<input type="text" id="searchBar" placeholder="Search articles..." onkeyup="searchArticles()">
+
+<div class="container" id="articlesContainer"></div>
+
+<!-- Modal -->
+<div id="articleModal">
+  <div id="articleContent">
+    <h2 id="modalTitle"></h2>
+    <p id="modalBody"></p>
+    <div class="modal-buttons">
+      <button class="back" onclick="prevArticle()">Back</button>
+      <button class="next" onclick="nextArticle()">Next</button>
+      <button class="close" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const articles = [
+  {title: "Education Tips", body: "Here are some useful education tips for students.", category: "Education"},
+  {title: "Future of AI", body: "Artificial Intelligence is changing the world rapidly.", category: "Technology"},
+  {title: "Stay Motivated", body: "Motivation helps you achieve your dreams.", category: "Motivation"},
+  {title: "Healthy Living", body: "A balanced diet and exercise keep you fit.", category: "Health"},
+  {title: "Business Growth", body: "Strategies to grow your business successfully.", category: "Business"},
+  {title: "Learning Online", body: "Online learning is the future of education.", category: "Education"},
+  {title: "Web Development", body: "Web development skills are highly valuable.", category: "Technology"},
+  {title: "Overcoming Failure", body: "Failure is a step towards success.", category: "Motivation"},
+  {title: "Mental Health", body: "Take care of your mental health daily.", category: "Health"},
+  {title: "Startup Ideas", body: "Innovative startup ideas can change the world.", category: "Business"},
+  {title: "Study Hacks", body: "Best hacks to improve your study habits.", category: "Education"},
+  {title: "Tech Trends", body: "Latest technology trends you should know.", category: "Technology"},
+  {title: "Self Discipline", body: "Discipline leads to long-term success.", category: "Motivation"},
+  {title: "Fitness Guide", body: "Workout plans for a healthy body.", category: "Health"},
+  {title: "Marketing Skills", body: "Essential skills for modern marketing.", category: "Business"},
+  {title: "Exam Preparation", body: "Smart ways to prepare for exams.", category: "Education"},
+  {title: "Cyber Security", body: "Protect your data in the digital world.", category: "Technology"},
+  {title: "Positive Mindset", body: "Stay positive in every situation.", category: "Motivation"},
+  {title: "Nutrition Facts", body: "Understand what your body needs.", category: "Health"},
+  {title: "Financial Planning", body: "Plan your finances for the future.", category: "Business"}
+];
+
+let currentArticles = [...articles];
+let currentIndex = 0;
+
+function displayArticles(list) {
+  const container = document.getElementById("articlesContainer");
+  container.innerHTML = "";
+  list.forEach((a, index) => {
+    const div = document.createElement("div");
+    div.className = "article";
+    div.innerHTML = `<h2>${a.title}</h2><p>${a.body.substring(0,50)}...</p>`;
+    div.onclick = () => openModal(index, list);
+    container.appendChild(div);
+  });
+}
+function searchArticles() {
+  const term = document.getElementById("searchBar").value.toLowerCase();
+  const filtered = articles.filter(a => 
+    a.title.toLowerCase().includes(term) || a.body.toLowerCase().includes(term)
+  );
+  currentArticles = filtered;
+  displayArticles(filtered);
+}
+function showCategory(cat) {
+  if (cat === "all") {
+    currentArticles = [...articles];
+  } else {
+    currentArticles = articles.filter(a => a.category === cat);
+  }
+  displayArticles(currentArticles);
+}
+function openModal(index, list) {
+  currentIndex = index;
+  document.getElementById("modalTitle").innerText = list[index].title;
+  document.getElementById("modalBody").innerText = list[index].body;
+  document.getElementById("articleModal").style.display = "block";
+}
+function closeModal() {
+  document.getElementById("articleModal").style.display = "none";
+}
+function nextArticle() {
+  currentIndex = (currentIndex + 1) % currentArticles.length;
+  openModal(currentIndex, currentArticles);
+}
+function prevArticle() {
+  currentIndex = (currentIndex - 1 + currentArticles.length) % currentArticles.length;
+  openModal(currentIndex, currentArticles);
+}
+displayArticles(articles);
+</script>
+
+</body>
+</html>
